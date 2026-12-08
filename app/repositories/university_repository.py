@@ -42,6 +42,29 @@ class UniversityRepository:
         )
         return result.scalar_one_or_none()
 
+    async def list_all(
+        self,
+        *,
+        limit: int,
+        status: UniversityStatus | None = None,
+        before: tuple[datetime, uuid.UUID] | None = None,
+    ) -> list[University]:
+        stmt = select(University)
+        if status is not None:
+            stmt = stmt.where(University.status == status)
+        if before is not None:
+            stmt = stmt.where(
+                tuple_(University.created_at, University.id) < tuple_(*before)
+            )
+        stmt = stmt.order_by(
+            University.created_at.desc(), University.id.desc()
+        ).limit(limit)
+        result = await self._session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get(self, university_id: uuid.UUID) -> University | None:
+        return await self._session.get(University, university_id)
+
     async def create(self, fields: dict[str, Any]) -> University:
         university = University(**fields)
         self._session.add(university)

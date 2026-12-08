@@ -8,3 +8,7 @@ class UniversityNotFoundError(UniversityError):
 
 class InvalidCursorError(UniversityError):
     pass
+
+
+class ProgramNotFoundError(UniversityError):
+    pass

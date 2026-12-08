@@ -39,6 +39,11 @@ class UniversityPageSchema(BaseModel):
     next_cursor: str | None
 
 
+class UniversityAdminPageSchema(BaseModel):
+    items: list[UniversityAdminOut]
+    next_cursor: str | None
+
+
 class UniversityCreate(BaseModel):
     name_ru: Name
     name_en: Name
