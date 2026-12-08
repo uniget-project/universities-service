@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -40,3 +41,20 @@ class UniversityRepository:
             )
         )
         return result.scalar_one_or_none()
+
+    async def create(self, fields: dict[str, Any]) -> University:
+        university = University(**fields)
+        self._session.add(university)
+        await self._session.commit()
+        return university
+
+    async def update(
+        self, university_id: uuid.UUID, fields: dict[str, Any]
+    ) -> University | None:
+        university = await self._session.get(University, university_id)
+        if university is None:
+            return None
+        for name, value in fields.items():
+            setattr(university, name, value)
+        await self._session.commit()
+        return university

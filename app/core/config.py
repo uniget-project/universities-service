@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     DB_USER: str
     DB_PASSWORD: str
 
+    SECRET_KEY: str
+    ALGORITHM: str = "HS256"
+
     DEBUG: bool = False
     SERVICE_NAME: str = "universities-service"
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"

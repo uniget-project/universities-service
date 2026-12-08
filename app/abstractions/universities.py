@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from app.models.universities import University
 
@@ -16,3 +16,11 @@ class IUniversityRepository(Protocol):
     ) -> list[University]: ...
 
     async def get_published(self, university_id: uuid.UUID) -> University | None: ...
+
+
+@runtime_checkable
+class IUniversityEditor(Protocol):
+    async def create(self, fields: dict[str, Any]) -> University: ...
+    async def update(
+        self, university_id: uuid.UUID, fields: dict[str, Any]
+    ) -> University | None: ...
