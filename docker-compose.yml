@@ -1,0 +1,52 @@
+name: uniget-universities
+
+services:
+  universities:
+    build: .
+    ports: ["127.0.0.1:${UNIVERSITIES_PORT:-8003}:8000"]
+    volumes:
+      - ./migrations:/service/migrations
+    environment:
+      DB_HOST: universities-db
+      DB_PORT: "5432"
+      DB_NAME: universities_db
+      DB_USER: ${DB_USER:-uniget}
+      DB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and set DB_PASSWORD}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
+      DEBUG: "false"
+    depends_on:
+      universities-db: {condition: service_healthy}
+    networks:
+      default:
+      uniget:
+        aliases: [uniget_universities_api]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+      start_period: 30s
+    restart: unless-stopped
+
+  universities-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${DB_USER:-uniget}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: universities_db
+    volumes: [universities-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+
+networks:
+  uniget:
+    external: true
+    name: ${UNIGET_NETWORK:-uniget-services}
+
+volumes:
+  universities-data:
