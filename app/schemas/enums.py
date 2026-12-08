@@ -28,3 +28,19 @@ class StudyField(StrEnum):
     ARTS = "arts"
     MEDIA = "media"
     HOSPITALITY = "hospitality"
+
+
+class TuitionCategory(StrEnum):
+    DOMESTIC = "domestic"
+    CIS = "cis"
+    INTERNATIONAL = "international"
+
+
+class Currency(StrEnum):
+    KZT = "KZT"
+    RUB = "RUB"
+    KGS = "KGS"
+    UZS = "UZS"
+    BYN = "BYN"
+    USD = "USD"
+    EUR = "EUR"

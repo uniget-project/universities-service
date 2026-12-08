@@ -30,3 +30,13 @@ class IProgramEditor(IProgramRepository, Protocol):
     ) -> Program | None: ...
 
     async def delete(self, program_id: uuid.UUID) -> bool: ...
+
+
+@runtime_checkable
+class IProgramLookup(Protocol):
+    async def get(self, program_id: uuid.UUID) -> Program | None: ...
+
+
+@runtime_checkable
+class IPublishedProgramLookup(Protocol):
+    async def get_published(self, program_id: uuid.UUID) -> Program | None: ...

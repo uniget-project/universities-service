@@ -12,3 +12,11 @@ class InvalidCursorError(UniversityError):
 
 class ProgramNotFoundError(UniversityError):
     pass
+
+
+class TuitionNotFoundError(UniversityError):
+    pass
+
+
+class TuitionExistsError(UniversityError):
+    pass

@@ -6,7 +6,8 @@ from sqlalchemy import select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.programs import Program
-from app.schemas.enums import Degree
+from app.models.universities import University
+from app.schemas.enums import Degree, UniversityStatus
 
 
 class ProgramRepository:
@@ -32,6 +33,20 @@ class ProgramRepository:
         stmt = stmt.order_by(Program.created_at.desc(), Program.id.desc()).limit(limit)
         result = await self._session.execute(stmt)
         return list(result.scalars().all())
+
+    async def get(self, program_id: uuid.UUID) -> Program | None:
+        return await self._session.get(Program, program_id)
+
+    async def get_published(self, program_id: uuid.UUID) -> Program | None:
+        result = await self._session.execute(
+            select(Program)
+            .join(University, University.id == Program.university_id)
+            .where(
+                Program.id == program_id,
+                University.status == UniversityStatus.PUBLISHED,
+            )
+        )
+        return result.scalar_one_or_none()
 
     async def create(
         self, university_id: uuid.UUID, fields: dict[str, Any]

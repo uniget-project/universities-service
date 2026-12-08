@@ -10,6 +10,7 @@ from alembic import context
 from app.core.config import settings
 from app.db.base import Base
 from app.models import programs as _program_model
+from app.models import tuition as _tuition_model
 from app.models import universities as _university_model
 
 config = context.config
