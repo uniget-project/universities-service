@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text
+from sqlalchemy import DateTime, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -10,6 +10,9 @@ from app.schemas.enums import UniversityStatus
 
 class University(EntityMixin, Base):
     __tablename__ = "universities"
+    __table_args__ = (
+        Index("ix_universities_status_created", "status", "created_at", "id"),
+    )
 
     name_ru: Mapped[str] = mapped_column(String(255), nullable=False)
     name_en: Mapped[str] = mapped_column(String(255), nullable=False)
