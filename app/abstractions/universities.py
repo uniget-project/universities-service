@@ -21,6 +21,8 @@ class IUniversityRepository(IPublishedUniversityLookup, Protocol):
         before: tuple[datetime, uuid.UUID] | None = None,
     ) -> list[University]: ...
 
+    async def search_published(self, query: str, *, limit: int) -> list[University]: ...
+
 
 @runtime_checkable
 class IUniversityLookup(Protocol):

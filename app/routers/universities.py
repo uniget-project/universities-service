@@ -29,6 +29,16 @@ async def list_universities(
     )
 
 
+@router.get("/search", response_model=list[UniversityCard])
+async def search_universities(
+    q: str = Query(..., min_length=1, max_length=200),
+    limit: int = Query(20, ge=1, le=50),
+    service: UniversityService = Depends(get_university_service),
+) -> list[UniversityCard]:
+    universities = await service.search(q, limit=limit)
+    return [UniversityCard.model_validate(item) for item in universities]
+
+
 @router.get("/{university_id}", response_model=UniversityOut)
 async def get_university(
     university_id: uuid.UUID,

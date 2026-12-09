@@ -102,3 +102,28 @@ class ScholarshipKind(StrEnum):
 class MediaKind(StrEnum):
     LOGO = "logo"
     GALLERY = "gallery"
+
+
+class RequirementKind(StrEnum):
+    ID_DOCUMENT = "id_document"
+    SCHOOL_CERTIFICATE = "school_certificate"
+    DIPLOMA = "diploma"
+    TRANSCRIPT = "transcript"
+    TRANSLATION = "translation"
+    NOSTRIFICATION = "nostrification"
+    MOTIVATION_LETTER = "motivation_letter"
+    RECOMMENDATION_LETTER = "recommendation_letter"
+    CV = "cv"
+    PHOTO = "photo"
+    PORTFOLIO = "portfolio"
+    INTERVIEW = "interview"
+    MEDICAL_CERTIFICATE = "medical_certificate"
+    APPLICATION_FEE = "application_fee"
+    OTHER = "other"
+
+
+class Chance(StrEnum):
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    UNKNOWN = "unknown"

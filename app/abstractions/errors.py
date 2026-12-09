@@ -60,3 +60,27 @@ class MediaTooLargeError(UniversityError):
 
 class GalleryOrderError(UniversityError):
     pass
+
+
+class AdmissionStatNotFoundError(UniversityError):
+    pass
+
+
+class AdmissionStatExistsError(UniversityError):
+    pass
+
+
+class InvalidCountError(UniversityError):
+    pass
+
+
+class OtherRequirementNotFoundError(UniversityError):
+    pass
+
+
+class OtherRequirementExistsError(UniversityError):
+    pass
+
+
+class InvalidAmountError(UniversityError):
+    pass

@@ -1,26 +1,31 @@
 name: uniget-universities
 
+x-universities-env: &universities-env
+  DB_HOST: universities-db
+  DB_PORT: "5432"
+  DB_NAME: universities_db
+  DB_USER: ${DB_USER:-uniget}
+  DB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and set DB_PASSWORD}
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env (same as auth-service)}
+  ALGORITHM: HS256
+  MINIO_ENDPOINT: uniget-minio:9000
+  MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Set MINIO_ACCESS_KEY in .env (MinIO from backend/storage)}
+  MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY in .env (MinIO from backend/storage)}
+  MINIO_BUCKET: ${MINIO_BUCKET:-university-media}
+  MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9000}
+  REDIS_URL: ${REDIS_URL:-redis://queue-redis:6379/0}
+  OUTBOX_BATCH_SIZE: ${OUTBOX_BATCH_SIZE:-100}
+  OUTBOX_IDLE_SEC: ${OUTBOX_IDLE_SEC:-1}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
+  DEBUG: "false"
+
 services:
   universities:
     build: .
     ports: ["127.0.0.1:${UNIVERSITIES_PORT:-8003}:8000"]
     volumes:
       - ./migrations:/service/migrations
-    environment:
-      DB_HOST: universities-db
-      DB_PORT: "5432"
-      DB_NAME: universities_db
-      DB_USER: ${DB_USER:-uniget}
-      DB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and set DB_PASSWORD}
-      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env (same as auth-service)}
-      ALGORITHM: HS256
-      MINIO_ENDPOINT: uniget-minio:9000
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Set MINIO_ACCESS_KEY in .env (MinIO from backend/storage)}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY in .env (MinIO from backend/storage)}
-      MINIO_BUCKET: ${MINIO_BUCKET:-university-media}
-      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:9000}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
-      DEBUG: "false"
+    environment: *universities-env
     depends_on:
       universities-db: {condition: service_healthy}
     networks:
@@ -33,6 +38,18 @@ services:
       timeout: 6s
       retries: 6
       start_period: 30s
+    restart: unless-stopped
+
+  universities-outbox:
+    build: .
+    command: ["python", "-m", "app.workers.outbox"]
+    stop_grace_period: 30s
+    environment: *universities-env
+    depends_on:
+      universities: {condition: service_healthy}
+    networks:
+      default:
+      uniget:
     restart: unless-stopped
 
   universities-db:

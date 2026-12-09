@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     MINIO_BUCKET: str = "university-media"
     MINIO_PUBLIC_URL: str = "http://localhost:9000"
 
+    REDIS_URL: str = "redis://queue-redis:6379/0"
+    OUTBOX_BATCH_SIZE: int = 100
+    OUTBOX_IDLE_SEC: float = 1.0
+
     DEBUG: bool = False
     SERVICE_NAME: str = "universities-service"
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"

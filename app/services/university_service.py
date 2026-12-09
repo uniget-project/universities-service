@@ -24,6 +24,9 @@ class UniversityService:
         )
         return cut_page(items, limit)
 
+    async def search(self, query: str, *, limit: int) -> list[University]:
+        return await self._universities.search_published(query, limit=limit)
+
     async def get_published(self, university_id: uuid.UUID) -> University:
         university = await self._universities.get_published(university_id)
         if university is None:
