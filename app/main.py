@@ -6,9 +6,13 @@ from fastapi import FastAPI
 from app.core.config import settings
 from app.core.cors import setup_cors
 from app.db.session import engine
+from app.routers import admin_deadlines as admin_deadlines_router
+from app.routers import admin_exam_requirements as admin_exam_requirements_router
 from app.routers import admin_programs as admin_programs_router
 from app.routers import admin_tuition as admin_tuition_router
 from app.routers import admin_universities as admin_universities_router
+from app.routers import deadlines as deadlines_router
+from app.routers import exam_requirements as exam_requirements_router
 from app.routers import health as health_router
 from app.routers import programs as programs_router
 from app.routers import tuition as tuition_router
@@ -44,6 +48,12 @@ app.include_router(programs_router.router, tags=["programs"])
 app.include_router(admin_programs_router.router, prefix="/admin", tags=["admin"])
 app.include_router(tuition_router.router, tags=["tuition"])
 app.include_router(admin_tuition_router.router, prefix="/admin", tags=["admin"])
+app.include_router(exam_requirements_router.router, tags=["exam requirements"])
+app.include_router(
+    admin_exam_requirements_router.router, prefix="/admin", tags=["admin"]
+)
+app.include_router(deadlines_router.router, tags=["deadlines"])
+app.include_router(admin_deadlines_router.router, prefix="/admin", tags=["admin"])
 app.include_router(health_router.router, prefix="/health", tags=["health"])
 
 

@@ -15,7 +15,7 @@ class TuitionRepository:
         result = await self._session.execute(
             select(Tuition)
             .where(Tuition.program_id == program_id)
-            .order_by(Tuition.academic_year.desc(), Tuition.category)
+            .order_by(Tuition.academic_year.desc(), Tuition.citizenship)
         )
         return list(result.scalars().all())
 

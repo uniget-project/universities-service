@@ -21,7 +21,7 @@ def upgrade() -> None:
     op.create_table('tuition',
     sa.Column('program_id', sa.UUID(), nullable=False),
     sa.Column('academic_year', sa.SmallInteger(), nullable=False),
-    sa.Column('category', sa.String(length=16), nullable=False),
+    sa.Column('citizenship', sa.String(length=16), nullable=False),
     sa.Column('amount_per_year', sa.Numeric(precision=12, scale=2), nullable=False),
     sa.Column('currency', sa.String(length=3), nullable=False),
     sa.Column('id', sa.UUID(), nullable=False),
@@ -29,7 +29,7 @@ def upgrade() -> None:
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['program_id'], ['programs.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('program_id', 'academic_year', 'category')
+    sa.UniqueConstraint('program_id', 'academic_year', 'citizenship')
     )
 
 

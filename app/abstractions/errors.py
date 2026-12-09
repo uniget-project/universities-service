@@ -20,3 +20,23 @@ class TuitionNotFoundError(UniversityError):
 
 class TuitionExistsError(UniversityError):
     pass
+
+
+class ExamRequirementNotFoundError(UniversityError):
+    pass
+
+
+class ExamRequirementExistsError(UniversityError):
+    pass
+
+
+class InvalidScoreError(UniversityError):
+    pass
+
+
+class DeadlineNotFoundError(UniversityError):
+    pass
+
+
+class DeadlineExistsError(UniversityError):
+    pass

@@ -25,16 +25,16 @@ class TuitionAdminService:
         if await self._programs.get(program_id) is None:
             raise ProgramNotFoundError("Program not found")
         await self._require_free_slot(
-            program_id, fields["academic_year"], fields["category"]
+            program_id, fields["academic_year"], fields["citizenship"]
         )
         return await self._tuition.create(program_id, fields)
 
     async def update(self, tuition_id: uuid.UUID, fields: dict[str, Any]) -> Tuition:
         tuition = await self._get(tuition_id)
         year = fields.get("academic_year", tuition.academic_year)
-        category = fields.get("category", tuition.category)
-        if (year, category) != (tuition.academic_year, tuition.category):
-            await self._require_free_slot(tuition.program_id, year, category)
+        citizenship = fields.get("citizenship", tuition.citizenship)
+        if (year, citizenship) != (tuition.academic_year, tuition.citizenship):
+            await self._require_free_slot(tuition.program_id, year, citizenship)
         return await self._tuition.update(tuition, fields)
 
     async def delete(self, tuition_id: uuid.UUID) -> None:
@@ -47,11 +47,11 @@ class TuitionAdminService:
         return tuition
 
     async def _require_free_slot(
-        self, program_id: uuid.UUID, year: int, category: str
+        self, program_id: uuid.UUID, year: int, citizenship: str
     ) -> None:
         prices = await self._tuition.list_by_program(program_id)
         if any(
-            price.academic_year == year and price.category == category
+            price.academic_year == year and price.citizenship == citizenship
             for price in prices
         ):
-            raise TuitionExistsError("Price for this year and category already exists")
+            raise TuitionExistsError("Price for this year and citizenship already exists")

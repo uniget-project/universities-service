@@ -30,7 +30,7 @@ class StudyField(StrEnum):
     HOSPITALITY = "hospitality"
 
 
-class TuitionCategory(StrEnum):
+class Citizenship(StrEnum):
     DOMESTIC = "domestic"
     CIS = "cis"
     INTERNATIONAL = "international"
@@ -44,3 +44,50 @@ class Currency(StrEnum):
     BYN = "BYN"
     USD = "USD"
     EUR = "EUR"
+
+
+class Exam(StrEnum):
+    UNT = "unt"
+    EGE = "ege"
+    ORT = "ort"
+    CT = "ct"
+    DTM = "dtm"
+    INTERNAL = "internal"
+    IELTS = "ielts"
+    TOEFL = "toefl"
+    DUOLINGO = "duolingo"
+    SAT = "sat"
+    ACT = "act"
+    GRE = "gre"
+    GMAT = "gmat"
+
+
+class Subject(StrEnum):
+    MATH = "math"
+    MATH_LITERACY = "math_literacy"
+    READING_LITERACY = "reading_literacy"
+    KAZAKHSTAN_HISTORY = "kazakhstan_history"
+    WORLD_HISTORY = "world_history"
+    HISTORY = "history"
+    RUSSIAN = "russian"
+    KAZAKH = "kazakh"
+    ENGLISH = "english"
+    FOREIGN_LANGUAGE = "foreign_language"
+    LITERATURE = "literature"
+    PHYSICS = "physics"
+    CHEMISTRY = "chemistry"
+    BIOLOGY = "biology"
+    GEOGRAPHY = "geography"
+    INFORMATICS = "informatics"
+    SOCIAL_STUDIES = "social_studies"
+    LAW = "law"
+    CREATIVE = "creative"
+
+
+class DeadlineKind(StrEnum):
+    APPLICATION_OPEN = "application_open"
+    APPLICATION_CLOSE = "application_close"
+    DOCUMENTS = "documents"
+    ENTRANCE_EXAM = "entrance_exam"
+    RESULTS = "results"
+    ENROLLMENT = "enrollment"
