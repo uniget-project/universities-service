@@ -2,12 +2,15 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
 from app.core.cors import setup_cors
+from app.db.minio import ensure_bucket
 from app.db.session import engine
 from app.routers import admin_deadlines as admin_deadlines_router
 from app.routers import admin_exam_requirements as admin_exam_requirements_router
+from app.routers import admin_media as admin_media_router
 from app.routers import admin_programs as admin_programs_router
 from app.routers import admin_scholarships as admin_scholarships_router
 from app.routers import admin_tuition as admin_tuition_router
@@ -15,6 +18,7 @@ from app.routers import admin_universities as admin_universities_router
 from app.routers import deadlines as deadlines_router
 from app.routers import exam_requirements as exam_requirements_router
 from app.routers import health as health_router
+from app.routers import media as media_router
 from app.routers import programs as programs_router
 from app.routers import scholarships as scholarships_router
 from app.routers import tuition as tuition_router
@@ -28,6 +32,8 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    await run_in_threadpool(ensure_bucket)
+
     yield
 
     await engine.dispose()
@@ -58,6 +64,8 @@ app.include_router(deadlines_router.router, tags=["deadlines"])
 app.include_router(admin_deadlines_router.router, prefix="/admin", tags=["admin"])
 app.include_router(scholarships_router.router, tags=["scholarships"])
 app.include_router(admin_scholarships_router.router, prefix="/admin", tags=["admin"])
+app.include_router(media_router.router, tags=["media"])
+app.include_router(admin_media_router.router, prefix="/admin", tags=["admin"])
 app.include_router(health_router.router, prefix="/health", tags=["health"])
 
 

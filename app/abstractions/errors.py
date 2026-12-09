@@ -44,3 +44,19 @@ class DeadlineExistsError(UniversityError):
 
 class ScholarshipNotFoundError(UniversityError):
     pass
+
+
+class MediaNotFoundError(UniversityError):
+    pass
+
+
+class UnsupportedMediaTypeError(UniversityError):
+    pass
+
+
+class MediaTooLargeError(UniversityError):
+    pass
+
+
+class GalleryOrderError(UniversityError):
+    pass

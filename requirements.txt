@@ -5,3 +5,5 @@ asyncpg==0.31.0
 alembic==1.18.4
 pydantic-settings==2.10.1
 PyJWT==2.9.0
+python-multipart==0.0.34
+minio==7.2.20

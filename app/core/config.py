@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
 
+    MINIO_ENDPOINT: str = "uniget-minio:9000"
+    MINIO_ACCESS_KEY: str
+    MINIO_SECRET_KEY: str
+    MINIO_BUCKET: str = "university-media"
+    MINIO_PUBLIC_URL: str = "http://localhost:9000"
+
     DEBUG: bool = False
     SERVICE_NAME: str = "universities-service"
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"

@@ -15,6 +15,7 @@ from app.models import programs as _program_model
 from app.models import scholarships as _scholarship_model
 from app.models import tuition as _tuition_model
 from app.models import universities as _university_model
+from app.models import university_media as _university_media_model
 
 config = context.config
 

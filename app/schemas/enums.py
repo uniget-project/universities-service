@@ -97,3 +97,8 @@ class ScholarshipKind(StrEnum):
     STATE = "state"
     UNIVERSITY = "university"
     PRIVATE = "private"
+
+
+class MediaKind(StrEnum):
+    LOGO = "logo"
+    GALLERY = "gallery"
