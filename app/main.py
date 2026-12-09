@@ -9,12 +9,14 @@ from app.db.session import engine
 from app.routers import admin_deadlines as admin_deadlines_router
 from app.routers import admin_exam_requirements as admin_exam_requirements_router
 from app.routers import admin_programs as admin_programs_router
+from app.routers import admin_scholarships as admin_scholarships_router
 from app.routers import admin_tuition as admin_tuition_router
 from app.routers import admin_universities as admin_universities_router
 from app.routers import deadlines as deadlines_router
 from app.routers import exam_requirements as exam_requirements_router
 from app.routers import health as health_router
 from app.routers import programs as programs_router
+from app.routers import scholarships as scholarships_router
 from app.routers import tuition as tuition_router
 from app.routers import universities as universities_router
 
@@ -54,6 +56,8 @@ app.include_router(
 )
 app.include_router(deadlines_router.router, tags=["deadlines"])
 app.include_router(admin_deadlines_router.router, prefix="/admin", tags=["admin"])
+app.include_router(scholarships_router.router, tags=["scholarships"])
+app.include_router(admin_scholarships_router.router, prefix="/admin", tags=["admin"])
 app.include_router(health_router.router, prefix="/health", tags=["health"])
 
 

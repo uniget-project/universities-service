@@ -91,3 +91,9 @@ class DeadlineKind(StrEnum):
     ENTRANCE_EXAM = "entrance_exam"
     RESULTS = "results"
     ENROLLMENT = "enrollment"
+
+
+class ScholarshipKind(StrEnum):
+    STATE = "state"
+    UNIVERSITY = "university"
+    PRIVATE = "private"

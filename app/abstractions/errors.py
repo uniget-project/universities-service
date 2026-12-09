@@ -40,3 +40,7 @@ class DeadlineNotFoundError(UniversityError):
 
 class DeadlineExistsError(UniversityError):
     pass
+
+
+class ScholarshipNotFoundError(UniversityError):
+    pass

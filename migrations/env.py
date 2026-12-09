@@ -12,6 +12,7 @@ from app.db.base import Base
 from app.models import deadlines as _deadline_model
 from app.models import exam_requirements as _exam_requirement_model
 from app.models import programs as _program_model
+from app.models import scholarships as _scholarship_model
 from app.models import tuition as _tuition_model
 from app.models import universities as _university_model
 
