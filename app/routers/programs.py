@@ -2,7 +2,11 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.abstractions.errors import InvalidCursorError, UniversityNotFoundError
+from app.abstractions.errors import (
+    InvalidCursorError,
+    ProgramNotFoundError,
+    UniversityNotFoundError,
+)
 from app.schemas.enums import Degree
 from app.schemas.program import ProgramOut, ProgramPageSchema
 from app.services.program_service import ProgramService
@@ -36,3 +40,15 @@ async def list_programs(
         items=[ProgramOut.model_validate(item) for item in page.items],
         next_cursor=page.next_cursor,
     )
+
+
+@router.get("/programs/{program_id}", response_model=ProgramOut)
+async def get_program(
+    program_id: uuid.UUID,
+    service: ProgramService = Depends(get_program_service),
+) -> ProgramOut:
+    try:
+        program = await service.get_published(program_id)
+    except ProgramNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
+    return ProgramOut.model_validate(program)
