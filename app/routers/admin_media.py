@@ -9,13 +9,13 @@ from app.abstractions.errors import (
     UniversityNotFoundError,
     UnsupportedMediaTypeError,
 )
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.enums import MediaKind
 from app.schemas.media import GalleryOrder, MediaOut, MediaSetOut
 from app.services.media_admin_service import MAX_MEDIA_SIZE, MediaAdminService
 from app.use_cases.media import get_media_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get("/universities/{university_id}/media", response_model=MediaSetOut)

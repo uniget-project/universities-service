@@ -7,7 +7,7 @@ from app.abstractions.errors import (
     ProgramNotFoundError,
     UniversityNotFoundError,
 )
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.program import (
     ProgramCreate,
     ProgramOut,
@@ -17,7 +17,7 @@ from app.schemas.program import (
 from app.services.program_admin_service import ProgramAdminService
 from app.use_cases.programs import get_program_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get("/universities/{university_id}/programs", response_model=ProgramPageSchema)

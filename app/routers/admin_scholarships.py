@@ -3,12 +3,12 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.abstractions.errors import ProgramNotFoundError, ScholarshipNotFoundError
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.scholarship import ScholarshipCreate, ScholarshipOut, ScholarshipUpdate
 from app.services.scholarship_admin_service import ScholarshipAdminService
 from app.use_cases.scholarships import get_scholarship_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get("/programs/{program_id}/scholarships", response_model=list[ScholarshipOut])

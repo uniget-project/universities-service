@@ -1,7 +1,9 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.core.config import settings
 from app.core.security.tokens import JWTTokenProvider
+from app.db.redis import RedisDep
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -12,7 +14,8 @@ def get_token_provider() -> JWTTokenProvider:
     return _token_provider
 
 
-async def require_staff(
+async def require_admin(
+    redis: RedisDep,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     tokens: JWTTokenProvider = Depends(get_token_provider),
 ) -> None:
@@ -25,5 +28,7 @@ async def require_staff(
             detail="Could not validate credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    if not payload.get("is_staff"):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Staff only")
+    if await redis.sismember(settings.BLOCKED_USERS_KEY, payload["user_id"]):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "User is blocked")
+    if payload.get("role") != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admins only")

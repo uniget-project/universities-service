@@ -7,12 +7,12 @@ from app.abstractions.errors import (
     TuitionExistsError,
     TuitionNotFoundError,
 )
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.tuition import TuitionCreate, TuitionOut, TuitionUpdate
 from app.services.tuition_admin_service import TuitionAdminService
 from app.use_cases.tuition import get_tuition_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get("/programs/{program_id}/tuition", response_model=list[TuitionOut])

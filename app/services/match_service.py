@@ -4,26 +4,26 @@ from datetime import date
 from decimal import Decimal
 
 from app.abstractions.exchange_rates import IExchangeRateLookup
-from app.abstractions.matching import Candidate, IMatchRepository, MatchCriteria
-from app.models.admission_stats import AdmissionStat
-from app.models.exam_requirements import ExamRequirement
+from app.abstractions.matching import IMatchRepository, MatchCriteria
 from app.models.programs import Program
 from app.models.universities import University
-from app.schemas.enums import Chance
+from app.schemas.enums import Chance, GroupStatus, Verdict
 from app.schemas.match import MatchRequest
+from app.services.eligibility import (
+    CIS,
+    ExamOption,
+    Price,
+    chance,
+    exam_groups,
+    exam_requirements,
+    exam_stats,
+    price,
+    verdict,
+)
 
-CIS = frozenset({"KZ", "RU", "KG", "UZ", "BY", "TJ", "AM", "AZ", "MD"})
 MATCH_LIMIT = 50
 
-_LEVELS = [Chance.LOW, Chance.MEDIUM, Chance.HIGH]
 _CHANCE_POINTS = {Chance.HIGH: 3, Chance.MEDIUM: 2, Chance.UNKNOWN: 1, Chance.LOW: 0}
-
-
-@dataclass
-class Price:
-    amount: Decimal
-    currency: str
-    amount_in_budget_currency: Decimal | None
 
 
 @dataclass
@@ -34,7 +34,8 @@ class Match:
     chance: Chance
     has_scholarships: bool
     application_deadline: date | None
-    missing_exams: list[list[ExamRequirement]]
+    missing_exams: list[list[ExamOption]]
+    verdict: Verdict
 
 
 class MatchService:
@@ -67,20 +68,34 @@ class MatchService:
         matches = []
         for candidate in candidates:
             program_id = candidate.program.id
-            missing = _missing_exams(
-                _latest(requirements[program_id], candidate.category), scores
+            groups = exam_groups(
+                exam_requirements(requirements[program_id], candidate.category),
+                scores,
+                request.gpa,
             )
-            if missing is None:
+            outcome = verdict(groups)
+            if outcome == Verdict.NOT_ELIGIBLE:
                 continue
             matches.append(
                 Match(
                     university=candidate.university,
                     program=candidate.program,
-                    price=_price(candidate, budget_rate),
-                    chance=_chance(_latest(stats[program_id], candidate.category), totals),
+                    price=price(
+                        candidate.amount,
+                        candidate.currency,
+                        candidate.rate_to_usd,
+                        request.budget,
+                        budget_rate,
+                    ),
+                    chance=chance(exam_stats(stats[program_id], candidate.category), totals),
                     has_scholarships=candidate.has_scholarships,
                     application_deadline=candidate.application_close,
-                    missing_exams=missing,
+                    missing_exams=[
+                        group.options
+                        for group in groups
+                        if group.status == GroupStatus.MISSING
+                    ],
+                    verdict=outcome,
                 )
             )
         budget = request.budget.amount if request.budget else None
@@ -96,7 +111,7 @@ def _weight(match: Match, budget: Decimal | None) -> float:
         _CHANCE_POINTS[match.chance]
         + margin
         + (1 if match.has_scholarships else 0)
-        + (2 if not match.missing_exams else 0)
+        + (2 if match.verdict == Verdict.ELIGIBLE else 0)
     )
 
 
@@ -105,65 +120,3 @@ def _by_program(rows: list) -> defaultdict:
     for row in rows:
         grouped[row.program_id].append(row)
     return grouped
-
-
-def _latest(rows: list, category: str) -> list:
-    rows = [row for row in rows if row.citizenship in (category, None)]
-    year = max((row.academic_year for row in rows), default=None)
-    return [row for row in rows if row.academic_year == year]
-
-
-def _missing_exams(
-    requirements: list[ExamRequirement], scores: dict[tuple, Decimal]
-) -> list[list[ExamRequirement]] | None:
-    groups = defaultdict(list)
-    for requirement in requirements:
-        groups[requirement.alt_group].append(requirement)
-    missing = []
-    for group in groups.values():
-        passed = [
-            scores[(item.exam, item.subject)] >= item.min_score
-            for item in group
-            if (item.exam, item.subject) in scores
-        ]
-        if not passed:
-            missing.append(group)
-        elif not any(passed):
-            return None
-    return missing
-
-
-def _chance(stats: list[AdmissionStat], totals: dict[str, Decimal]) -> Chance:
-    by_exam = {
-        stat.exam: stat for stat in sorted(stats, key=lambda stat: stat.citizenship is not None)
-    }
-    levels = [
-        _level(totals[exam], stat) for exam, stat in by_exam.items() if exam in totals
-    ]
-    known = [level for level in levels if level is not None]
-    return max(known, key=_LEVELS.index, default=Chance.UNKNOWN)
-
-
-def _level(score: Decimal, stat: AdmissionStat) -> Chance | None:
-    if stat.avg_score is not None and score >= stat.avg_score:
-        return Chance.HIGH
-    if stat.passing_score is not None and score >= stat.passing_score:
-        return Chance.MEDIUM
-    if stat.avg_score is None and stat.passing_score is None:
-        return None
-    return Chance.LOW
-
-
-def _price(candidate: Candidate, budget_rate: Decimal | None) -> Price | None:
-    if candidate.amount is None:
-        return None
-    converted = None
-    if budget_rate and candidate.rate_to_usd is not None:
-        converted = (candidate.amount * candidate.rate_to_usd / budget_rate).quantize(
-            Decimal("0.01")
-        )
-    return Price(
-        amount=candidate.amount,
-        currency=candidate.currency,
-        amount_in_budget_currency=converted,
-    )

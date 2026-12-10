@@ -7,12 +7,12 @@ from app.abstractions.errors import (
     DeadlineNotFoundError,
     ProgramNotFoundError,
 )
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.deadline import DeadlineCreate, DeadlineOut, DeadlineUpdate
 from app.services.deadline_admin_service import DeadlineAdminService
 from app.use_cases.deadlines import get_deadline_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get("/programs/{program_id}/deadlines", response_model=list[DeadlineOut])

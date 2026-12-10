@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.config import settings
 from app.core.cors import setup_cors
 from app.db.minio import ensure_bucket
+from app.db.redis import close_redis
 from app.db.session import engine
 from app.repositories.catalog_events import record_catalog_events
 from app.routers import admin_admission_stats as admin_admission_stats_router
@@ -48,6 +49,7 @@ async def lifespan(app: FastAPI):
     yield
 
     await engine.dispose()
+    await close_redis()
 
 
 app = FastAPI(

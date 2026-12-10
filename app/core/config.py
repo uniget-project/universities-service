@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     OUTBOX_BATCH_SIZE: int = 100
     OUTBOX_IDLE_SEC: float = 1.0
 
+    BLOCKED_USERS_KEY: str = "auth:blocked_users"
+
     DEBUG: bool = False
     SERVICE_NAME: str = "universities-service"
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"

@@ -1,7 +1,7 @@
 import uuid
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, Numeric, SmallInteger, String, UniqueConstraint
+from sqlalchemy import ForeignKey, Index, Numeric, SmallInteger, String, text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -12,12 +12,26 @@ from app.models.mixins import EntityMixin
 class ExamRequirement(EntityMixin, Base):
     __tablename__ = "exam_requirements"
     __table_args__ = (
-        UniqueConstraint(
+        Index(
+            "uq_exam_requirements_exam",
             "program_id",
             "academic_year",
             "citizenship",
             "exam",
             "subject",
+            unique=True,
+            postgresql_where=text("exam <> 'gpa'"),
+            postgresql_nulls_not_distinct=True,
+        ),
+        Index(
+            "uq_exam_requirements_gpa",
+            "program_id",
+            "academic_year",
+            "citizenship",
+            "exam",
+            "max_score",
+            unique=True,
+            postgresql_where=text("exam = 'gpa'"),
             postgresql_nulls_not_distinct=True,
         ),
     )

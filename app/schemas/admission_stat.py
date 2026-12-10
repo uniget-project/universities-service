@@ -4,8 +4,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.enums import Citizenship, Exam
-from app.schemas.exam_requirement import Score
+from app.schemas.enums import Citizenship
+from app.schemas.exam_requirement import Score, ScoredExam
 from app.schemas.tuition import AcademicYear
 
 MaxScore = Annotated[Decimal, Field(gt=0, max_digits=6, decimal_places=2)]
@@ -31,7 +31,7 @@ class AdmissionStatOut(BaseModel):
 class AdmissionStatCreate(BaseModel):
     academic_year: AcademicYear
     citizenship: Citizenship | None = None
-    exam: Exam
+    exam: ScoredExam
     max_score: MaxScore
     passing_score: Score | None = None
     avg_score: Score | None = None
@@ -43,7 +43,7 @@ class AdmissionStatCreate(BaseModel):
 class AdmissionStatUpdate(BaseModel):
     academic_year: AcademicYear = None
     citizenship: Citizenship | None = None
-    exam: Exam = None
+    exam: ScoredExam = None
     max_score: MaxScore = None
     passing_score: Score | None = None
     avg_score: Score | None = None

@@ -9,7 +9,7 @@ from app.abstractions.errors import (
     InvalidScoreError,
     ProgramNotFoundError,
 )
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.admission_stat import (
     AdmissionStatCreate,
     AdmissionStatOut,
@@ -18,7 +18,7 @@ from app.schemas.admission_stat import (
 from app.services.admission_stat_admin_service import AdmissionStatAdminService
 from app.use_cases.admission_stats import get_admission_stat_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get("/programs/{program_id}/admission-stats", response_model=list[AdmissionStatOut])

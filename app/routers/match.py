@@ -1,8 +1,12 @@
-from fastapi import APIRouter, Depends
+import uuid
 
-from app.schemas.match import MatchOut, MatchRequest
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.abstractions.errors import ProgramNotFoundError
+from app.schemas.match import CheckOut, CheckRequest, MatchOut, MatchRequest
+from app.services.check_service import CheckService
 from app.services.match_service import MatchService
-from app.use_cases.match import get_match_service
+from app.use_cases.match import get_check_service, get_match_service
 
 router = APIRouter()
 
@@ -13,3 +17,16 @@ async def match_universities(
     service: MatchService = Depends(get_match_service),
 ) -> list[MatchOut]:
     return [MatchOut.model_validate(item) for item in await service.match(body)]
+
+
+@router.post("/programs/{program_id}/check", response_model=CheckOut)
+async def check_program(
+    program_id: uuid.UUID,
+    body: CheckRequest,
+    service: CheckService = Depends(get_check_service),
+) -> CheckOut:
+    try:
+        check = await service.check(program_id, body)
+    except ProgramNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
+    return CheckOut.model_validate(check)

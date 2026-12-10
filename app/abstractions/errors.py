@@ -34,6 +34,14 @@ class InvalidScoreError(UniversityError):
     pass
 
 
+class InvalidSubjectError(UniversityError):
+    pass
+
+
+class InvalidAltGroupError(UniversityError):
+    pass
+
+
 class DeadlineNotFoundError(UniversityError):
     pass
 

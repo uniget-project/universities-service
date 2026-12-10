@@ -8,7 +8,7 @@ from app.abstractions.errors import (
     OtherRequirementNotFoundError,
     ProgramNotFoundError,
 )
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.other_requirement import (
     OtherRequirementCreate,
     OtherRequirementOut,
@@ -17,7 +17,7 @@ from app.schemas.other_requirement import (
 from app.services.other_requirement_admin_service import OtherRequirementAdminService
 from app.use_cases.other_requirements import get_other_requirement_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get(

@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.abstractions.errors import InvalidCursorError, UniversityNotFoundError
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.enums import UniversityStatus
 from app.schemas.university import (
     UniversityAdminOut,
@@ -14,7 +14,7 @@ from app.schemas.university import (
 from app.services.university_admin_service import UniversityAdminService
 from app.use_cases.universities import get_university_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get("", response_model=UniversityAdminPageSchema)

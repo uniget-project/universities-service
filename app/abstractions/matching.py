@@ -5,8 +5,12 @@ from decimal import Decimal
 from typing import Protocol, runtime_checkable
 
 from app.models.admission_stats import AdmissionStat
+from app.models.deadlines import Deadline
 from app.models.exam_requirements import ExamRequirement
+from app.models.other_requirements import OtherRequirement
 from app.models.programs import Program
+from app.models.scholarships import Scholarship
+from app.models.tuition import Tuition
 from app.models.universities import University
 
 
@@ -33,6 +37,19 @@ class Candidate:
     has_scholarships: bool
 
 
+@dataclass
+class ProgramFacts:
+    university: University
+    program: Program
+    tuition: list[Tuition]
+    exam_requirements: list[ExamRequirement]
+    admission_stats: list[AdmissionStat]
+    other_requirements: list[OtherRequirement]
+    scholarships: list[Scholarship]
+    deadlines: list[Deadline]
+    today: date
+
+
 @runtime_checkable
 class IMatchRepository(Protocol):
     async def candidates(self, criteria: MatchCriteria) -> list[Candidate]: ...
@@ -42,3 +59,8 @@ class IMatchRepository(Protocol):
     ) -> list[ExamRequirement]: ...
 
     async def admission_stats(self, program_ids: list[uuid.UUID]) -> list[AdmissionStat]: ...
+
+
+@runtime_checkable
+class IProgramFactsLookup(Protocol):
+    async def get_facts(self, program_id: uuid.UUID) -> ProgramFacts | None: ...

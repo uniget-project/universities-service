@@ -60,6 +60,7 @@ class Exam(StrEnum):
     ACT = "act"
     GRE = "gre"
     GMAT = "gmat"
+    GPA = "gpa"
 
 
 class Subject(StrEnum):
@@ -127,3 +128,15 @@ class Chance(StrEnum):
     MEDIUM = "medium"
     LOW = "low"
     UNKNOWN = "unknown"
+
+
+class GroupStatus(StrEnum):
+    PASSED = "passed"
+    FAILED = "failed"
+    MISSING = "missing"
+
+
+class Verdict(StrEnum):
+    ELIGIBLE = "eligible"
+    NOT_ELIGIBLE = "not_eligible"
+    INCOMPLETE = "incomplete"

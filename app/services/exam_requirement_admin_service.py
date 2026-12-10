@@ -1,16 +1,18 @@
 import uuid
-from decimal import Decimal
 from typing import Any
 
 from app.abstractions.errors import (
     ExamRequirementExistsError,
     ExamRequirementNotFoundError,
+    InvalidAltGroupError,
     InvalidScoreError,
+    InvalidSubjectError,
     ProgramNotFoundError,
 )
 from app.abstractions.exam_requirements import IExamRequirementEditor
 from app.abstractions.programs import IProgramLookup
 from app.models.exam_requirements import ExamRequirement
+from app.schemas.enums import Exam
 
 
 class ExamRequirementAdminService:
@@ -30,23 +32,16 @@ class ExamRequirementAdminService:
     ) -> ExamRequirement:
         if await self._programs.get(program_id) is None:
             raise ProgramNotFoundError("Program not found")
-        _check_scores(fields["min_score"], fields["max_score"])
-        await self._require_free_slot(
-            program_id, tuple(fields[name] for name in _SLOT)
-        )
+        await self._check(program_id, None, fields)
         return await self._requirements.create(program_id, fields)
 
     async def update(
         self, requirement_id: uuid.UUID, fields: dict[str, Any]
     ) -> ExamRequirement:
         requirement = await self._get(requirement_id)
-        _check_scores(
-            fields.get("min_score", requirement.min_score),
-            fields.get("max_score", requirement.max_score),
+        await self._check(
+            requirement.program_id, requirement.id, {**_values_of(requirement), **fields}
         )
-        slot = tuple(fields.get(name, getattr(requirement, name)) for name in _SLOT)
-        if slot != _slot_of(requirement):
-            await self._require_free_slot(requirement.program_id, slot)
         return await self._requirements.update(requirement, fields)
 
     async def delete(self, requirement_id: uuid.UUID) -> None:
@@ -58,21 +53,54 @@ class ExamRequirementAdminService:
             raise ExamRequirementNotFoundError("Exam requirement not found")
         return requirement
 
-    async def _require_free_slot(self, program_id: uuid.UUID, slot: tuple) -> None:
-        requirements = await self._requirements.list_by_program(program_id)
-        if any(_slot_of(item) == slot for item in requirements):
+    async def _check(
+        self,
+        program_id: uuid.UUID,
+        requirement_id: uuid.UUID | None,
+        values: dict[str, Any],
+    ) -> None:
+        if values["min_score"] > values["max_score"]:
+            raise InvalidScoreError("min_score must not exceed max_score")
+        if values["exam"] == Exam.GPA and values["subject"] is not None:
+            raise InvalidSubjectError("GPA requirement must not have a subject")
+        others = [
+            _values_of(item)
+            for item in await self._requirements.list_by_program(program_id)
+            if item.id != requirement_id
+        ]
+        if values["exam"] == Exam.GPA and any(
+            item["exam"] == Exam.GPA
+            and item["academic_year"] == values["academic_year"]
+            and item["citizenship"] == values["citizenship"]
+            and item["alt_group"] != values["alt_group"]
+            for item in others
+        ):
+            raise InvalidAltGroupError(
+                "GPA requirements of one year and citizenship must share alt_group"
+            )
+        if any(_slot(item) == _slot(values) for item in others):
             raise ExamRequirementExistsError(
-                "Requirement for this year, citizenship, exam and subject already exists"
+                "Requirement already exists for this year and citizenship"
             )
 
 
-_SLOT = ("academic_year", "citizenship", "exam", "subject")
+_FIELDS = (
+    "academic_year",
+    "citizenship",
+    "exam",
+    "subject",
+    "min_score",
+    "max_score",
+    "alt_group",
+)
 
 
-def _slot_of(requirement: ExamRequirement) -> tuple:
-    return tuple(getattr(requirement, name) for name in _SLOT)
+def _values_of(requirement: ExamRequirement) -> dict[str, Any]:
+    return {name: getattr(requirement, name) for name in _FIELDS}
 
 
-def _check_scores(min_score: Decimal, max_score: Decimal) -> None:
-    if min_score > max_score:
-        raise InvalidScoreError("min_score must not exceed max_score")
+def _slot(values: dict[str, Any]) -> tuple:
+    slot = (values["academic_year"], values["citizenship"], values["exam"])
+    if values["exam"] == Exam.GPA:
+        return slot + (values["max_score"],)
+    return slot + (values["subject"],)

@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends
 
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.enums import Currency
 from app.schemas.exchange_rate import ExchangeRateIn, ExchangeRateOut
 from app.services.exchange_rate_admin_service import ExchangeRateAdminService
 from app.use_cases.exchange_rates import get_exchange_rate_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get("/exchange-rates", response_model=list[ExchangeRateOut])

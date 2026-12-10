@@ -5,10 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.abstractions.errors import (
     ExamRequirementExistsError,
     ExamRequirementNotFoundError,
+    InvalidAltGroupError,
     InvalidScoreError,
+    InvalidSubjectError,
     ProgramNotFoundError,
 )
-from app.core.security.deps import require_staff
+from app.core.security.deps import require_admin
 from app.schemas.exam_requirement import (
     ExamRequirementCreate,
     ExamRequirementOut,
@@ -17,7 +19,7 @@ from app.schemas.exam_requirement import (
 from app.services.exam_requirement_admin_service import ExamRequirementAdminService
 from app.use_cases.exam_requirements import get_exam_requirement_admin_service
 
-router = APIRouter(dependencies=[Depends(require_staff)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 @router.get(
@@ -49,7 +51,7 @@ async def create_exam_requirement(
         requirement = await service.create(program_id, body.model_dump())
     except ProgramNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
-    except InvalidScoreError as exc:
+    except (InvalidScoreError, InvalidSubjectError, InvalidAltGroupError) as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc))
     except ExamRequirementExistsError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc))
@@ -68,7 +70,7 @@ async def update_exam_requirement(
         )
     except ExamRequirementNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
-    except InvalidScoreError as exc:
+    except (InvalidScoreError, InvalidSubjectError, InvalidAltGroupError) as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc))
     except ExamRequirementExistsError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc))
