@@ -1,7 +1,7 @@
 import uuid
 
-from app.abstractions.errors import UniversityNotFoundError
-from app.abstractions.programs import IProgramRepository
+from app.abstractions.errors import ProgramNotFoundError, UniversityNotFoundError
+from app.abstractions.programs import IProgramRepository, IPublishedProgramLookup
 from app.abstractions.universities import IPublishedUniversityLookup
 from app.models.programs import Program
 from app.schemas.enums import Degree
@@ -14,9 +14,17 @@ class ProgramService:
         self,
         universities: IPublishedUniversityLookup,
         programs: IProgramRepository,
+        lookup: IPublishedProgramLookup,
     ) -> None:
         self._universities = universities
         self._programs = programs
+        self._lookup = lookup
+
+    async def get_published(self, program_id: uuid.UUID) -> Program:
+        program = await self._lookup.get_published(program_id)
+        if program is None:
+            raise ProgramNotFoundError("Program not found")
+        return program
 
     async def list_published(
         self,
