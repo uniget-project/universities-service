@@ -29,7 +29,9 @@ def get_program_service(
     cache: RedisUniversityCache = Depends(get_university_cache),
 ) -> ProgramService:
     return ProgramService(
-        universities=universities, programs=CachedProgramRepository(programs, cache)
+        universities=universities,
+        programs=CachedProgramRepository(programs, cache),
+        lookup=programs,
     )
 
 
