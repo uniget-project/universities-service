@@ -1,6 +1,7 @@
 import uuid
 from typing import Any
 
+from app.abstractions.cache import IUniversityCacheInvalidator
 from app.abstractions.errors import UniversityNotFoundError
 from app.abstractions.universities import IUniversityEditor
 from app.models.universities import University
@@ -10,8 +11,11 @@ from app.services._page import Page, cut_page
 
 
 class UniversityAdminService:
-    def __init__(self, universities: IUniversityEditor) -> None:
+    def __init__(
+        self, universities: IUniversityEditor, cache: IUniversityCacheInvalidator
+    ) -> None:
         self._universities = universities
+        self._cache = cache
 
     async def list_all(
         self,
@@ -41,6 +45,7 @@ class UniversityAdminService:
         university = await self._universities.update(university_id, fields)
         if university is None:
             raise UniversityNotFoundError("University not found")
+        await self._cache.drop(university_id)
         return university
 
     async def publish(self, university_id: uuid.UUID) -> University:

@@ -16,6 +16,9 @@ x-universities-env: &universities-env
   REDIS_URL: ${REDIS_URL:-redis://queue-redis:6379/0}
   OUTBOX_BATCH_SIZE: ${OUTBOX_BATCH_SIZE:-100}
   OUTBOX_IDLE_SEC: ${OUTBOX_IDLE_SEC:-1}
+  OUTBOX_RETENTION_DAYS: ${OUTBOX_RETENTION_DAYS:-7}
+  CACHE_REDIS_URL: ${CACHE_REDIS_URL:-redis://queue-redis:6379/1}
+  CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
   BLOCKED_USERS_KEY: ${BLOCKED_USERS_KEY:-auth:blocked_users}
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
   DEBUG: "false"

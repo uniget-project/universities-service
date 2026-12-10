@@ -67,10 +67,10 @@ class ProgramRepository:
         await self._session.commit()
         return program
 
-    async def delete(self, program_id: uuid.UUID) -> bool:
+    async def delete(self, program_id: uuid.UUID) -> Program | None:
         program = await self._session.get(Program, program_id)
         if program is None:
-            return False
+            return None
         await self._session.delete(program)
         await self._session.commit()
-        return True
+        return program

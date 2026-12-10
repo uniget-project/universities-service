@@ -25,6 +25,7 @@ from app.routers import admin_universities as admin_universities_router
 from app.routers import admission_stats as admission_stats_router
 from app.routers import deadlines as deadlines_router
 from app.routers import exam_requirements as exam_requirements_router
+from app.routers import favorites as favorites_router
 from app.routers import health as health_router
 from app.routers import match as match_router
 from app.routers import media as media_router
@@ -60,6 +61,7 @@ app = FastAPI(
 setup_cors(app)
 
 app.include_router(match_router.router, prefix="/universities", tags=["match"])
+app.include_router(favorites_router.router, prefix="/universities", tags=["favorites"])
 app.include_router(
     universities_router.router, prefix="/universities", tags=["universities"]
 )

@@ -1,6 +1,7 @@
 import uuid
 from typing import Any
 
+from app.abstractions.cache import IUniversityCacheInvalidator
 from app.abstractions.errors import ProgramNotFoundError, UniversityNotFoundError
 from app.abstractions.programs import IProgramEditor
 from app.abstractions.universities import IUniversityLookup
@@ -11,10 +12,14 @@ from app.services._page import Page, cut_page
 
 class ProgramAdminService:
     def __init__(
-        self, universities: IUniversityLookup, programs: IProgramEditor
+        self,
+        universities: IUniversityLookup,
+        programs: IProgramEditor,
+        cache: IUniversityCacheInvalidator,
     ) -> None:
         self._universities = universities
         self._programs = programs
+        self._cache = cache
 
     async def list_all(
         self,
@@ -34,17 +39,22 @@ class ProgramAdminService:
         self, university_id: uuid.UUID, fields: dict[str, Any]
     ) -> Program:
         await self._require_university(university_id)
-        return await self._programs.create(university_id, fields)
+        program = await self._programs.create(university_id, fields)
+        await self._cache.drop(university_id)
+        return program
 
     async def update(self, program_id: uuid.UUID, fields: dict[str, Any]) -> Program:
         program = await self._programs.update(program_id, fields)
         if program is None:
             raise ProgramNotFoundError("Program not found")
+        await self._cache.drop(program.university_id)
         return program
 
     async def delete(self, program_id: uuid.UUID) -> None:
-        if not await self._programs.delete(program_id):
+        program = await self._programs.delete(program_id)
+        if program is None:
             raise ProgramNotFoundError("Program not found")
+        await self._cache.drop(program.university_id)
 
     async def _require_university(self, university_id: uuid.UUID) -> None:
         if await self._universities.get(university_id) is None:

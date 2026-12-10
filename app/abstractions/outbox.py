@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from app.models.outbox import OutboxEvent
@@ -8,6 +9,11 @@ class IOutboxRepository(Protocol):
     async def take_pending(self, limit: int) -> list[OutboxEvent]: ...
 
     async def mark_published(self, events: list[OutboxEvent]) -> None: ...
+
+
+@runtime_checkable
+class IOutboxCleaner(Protocol):
+    async def delete_published_before(self, cutoff: datetime) -> int: ...
 
 
 @runtime_checkable

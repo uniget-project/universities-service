@@ -1,21 +1,12 @@
 import uuid
-from dataclasses import dataclass
 
 from app.abstractions.errors import ProgramNotFoundError
 from app.abstractions.exchange_rates import IExchangeRateLookup
-from app.abstractions.matching import IProgramFactsLookup
-from app.models.admission_stats import AdmissionStat
-from app.models.deadlines import Deadline
-from app.models.other_requirements import OtherRequirement
-from app.models.programs import Program
-from app.models.scholarships import Scholarship
+from app.abstractions.matching import Check, IProgramFactsLookup, Price, ProgramFacts
 from app.models.tuition import Tuition
-from app.models.universities import University
-from app.schemas.enums import Chance, Citizenship, DeadlineKind, Verdict
+from app.schemas.enums import DeadlineKind
 from app.schemas.match import CheckRequest
 from app.services.eligibility import (
-    ExamGroup,
-    Price,
     category_of,
     chance,
     exam_groups,
@@ -30,23 +21,6 @@ from app.services.eligibility import (
 )
 
 
-@dataclass
-class Check:
-    university: University
-    program: Program
-    category: Citizenship
-    requirements_year: int | None
-    verdict: Verdict
-    application_closed: bool
-    exam_groups: list[ExamGroup]
-    other_requirements: list[OtherRequirement]
-    price: Price | None
-    chance: Chance
-    stats: list[AdmissionStat]
-    scholarships: list[Scholarship]
-    deadlines: list[Deadline]
-
-
 class CheckService:
     def __init__(self, catalog: IProgramFactsLookup, rates: IExchangeRateLookup) -> None:
         self._catalog = catalog
@@ -56,6 +30,9 @@ class CheckService:
         facts = await self._catalog.get_facts(program_id)
         if facts is None:
             raise ProgramNotFoundError("Program not found")
+        return await self.evaluate(facts, request)
+
+    async def evaluate(self, facts: ProgramFacts, request: CheckRequest) -> Check:
         category = category_of(facts.university.country, request.citizenship_country)
         requirements = exam_requirements(facts.exam_requirements, category)
         groups = exam_groups(

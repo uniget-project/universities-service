@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://queue-redis:6379/0"
     OUTBOX_BATCH_SIZE: int = 100
     OUTBOX_IDLE_SEC: float = 1.0
+    OUTBOX_RETENTION_DAYS: int = 7
+
+    CACHE_REDIS_URL: str = "redis://queue-redis:6379/1"
+    CACHE_TTL_SECONDS: int = 300
 
     BLOCKED_USERS_KEY: str = "auth:blocked_users"
 

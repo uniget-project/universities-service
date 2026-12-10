@@ -13,6 +13,7 @@ from app.models import admission_stats as _admission_stat_model
 from app.models import deadlines as _deadline_model
 from app.models import exam_requirements as _exam_requirement_model
 from app.models import exchange_rates as _exchange_rate_model
+from app.models import favorites as _favorite_model
 from app.models import other_requirements as _other_requirement_model
 from app.models import outbox as _outbox_model
 from app.models import programs as _program_model

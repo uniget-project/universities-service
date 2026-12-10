@@ -1,8 +1,8 @@
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass
 from decimal import ROUND_DOWN, Decimal
 
+from app.abstractions.matching import ExamGroup, ExamOption, Price
 from app.models.admission_stats import AdmissionStat
 from app.models.exam_requirements import ExamRequirement
 from app.models.other_requirements import OtherRequirement
@@ -13,36 +13,6 @@ CIS = frozenset({"KZ", "RU", "KG", "UZ", "BY", "TJ", "AM", "AZ", "MD"})
 
 _LEVELS = [Chance.LOW, Chance.MEDIUM, Chance.HIGH]
 _CENT = Decimal("0.01")
-
-
-@dataclass
-class Price:
-    amount: Decimal
-    currency: str
-    amount_in_budget_currency: Decimal | None
-    fits_budget: bool | None
-
-
-@dataclass
-class ExamOption:
-    exam: str
-    subject: str | None
-    min_score: Decimal
-    max_score: Decimal
-    your_score: Decimal | None = None
-    approximate: bool = False
-
-    @property
-    def gap(self) -> Decimal | None:
-        if self.your_score is None:
-            return None
-        return self.your_score - self.min_score
-
-
-@dataclass
-class ExamGroup:
-    status: GroupStatus
-    options: list[ExamOption]
 
 
 def category_of(country: str, citizenship_country: str) -> Citizenship:

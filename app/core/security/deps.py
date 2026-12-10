@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -14,11 +16,11 @@ def get_token_provider() -> JWTTokenProvider:
     return _token_provider
 
 
-async def require_admin(
+async def get_token_payload(
     redis: RedisDep,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     tokens: JWTTokenProvider = Depends(get_token_provider),
-) -> None:
+) -> dict:
     payload = None
     if credentials is not None:
         payload = tokens.decode(credentials.credentials, expected_type="access")
@@ -30,5 +32,13 @@ async def require_admin(
         )
     if await redis.sismember(settings.BLOCKED_USERS_KEY, payload["user_id"]):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "User is blocked")
+    return payload
+
+
+async def get_current_user(payload: dict = Depends(get_token_payload)) -> uuid.UUID:
+    return uuid.UUID(payload["user_id"])
+
+
+async def require_admin(payload: dict = Depends(get_token_payload)) -> None:
     if payload.get("role") != "admin":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Admins only")

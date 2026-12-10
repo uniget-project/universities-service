@@ -14,6 +14,10 @@ class ProgramNotFoundError(UniversityError):
     pass
 
 
+class ProgramsNotFoundError(UniversityError):
+    pass
+
+
 class TuitionNotFoundError(UniversityError):
     pass
 

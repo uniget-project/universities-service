@@ -140,6 +140,6 @@ class MatchRepository:
 
     async def _by_program(self, model: type, program_id: uuid.UUID) -> list:
         result = await self._session.execute(
-            select(model).where(model.program_id == program_id)
+            select(model).where(model.program_id == program_id).order_by(model.created_at)
         )
         return list(result.scalars().all())

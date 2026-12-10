@@ -12,6 +12,8 @@ from app.models.programs import Program
 from app.models.scholarships import Scholarship
 from app.models.tuition import Tuition
 from app.models.universities import University
+from app.schemas.enums import Chance, Citizenship, GroupStatus, Verdict
+from app.schemas.match import CheckRequest
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,53 @@ class ProgramFacts:
     today: date
 
 
+@dataclass
+class Price:
+    amount: Decimal
+    currency: str
+    amount_in_budget_currency: Decimal | None
+    fits_budget: bool | None
+
+
+@dataclass
+class ExamOption:
+    exam: str
+    subject: str | None
+    min_score: Decimal
+    max_score: Decimal
+    your_score: Decimal | None = None
+    approximate: bool = False
+
+    @property
+    def gap(self) -> Decimal | None:
+        if self.your_score is None:
+            return None
+        return self.your_score - self.min_score
+
+
+@dataclass
+class ExamGroup:
+    status: GroupStatus
+    options: list[ExamOption]
+
+
+@dataclass
+class Check:
+    university: University
+    program: Program
+    category: Citizenship
+    requirements_year: int | None
+    verdict: Verdict
+    application_closed: bool
+    exam_groups: list[ExamGroup]
+    other_requirements: list[OtherRequirement]
+    price: Price | None
+    chance: Chance
+    stats: list[AdmissionStat]
+    scholarships: list[Scholarship]
+    deadlines: list[Deadline]
+
+
 @runtime_checkable
 class IMatchRepository(Protocol):
     async def candidates(self, criteria: MatchCriteria) -> list[Candidate]: ...
@@ -64,3 +113,8 @@ class IMatchRepository(Protocol):
 @runtime_checkable
 class IProgramFactsLookup(Protocol):
     async def get_facts(self, program_id: uuid.UUID) -> ProgramFacts | None: ...
+
+
+@runtime_checkable
+class IProgramChecker(Protocol):
+    async def evaluate(self, facts: ProgramFacts, request: CheckRequest) -> Check: ...
